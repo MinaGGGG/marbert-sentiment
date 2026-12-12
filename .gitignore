@@ -3,22 +3,34 @@
 venv/
 env/
 
-# Processed datasets & Gradio logs
-data/processed/
+# Model weights & checkpoints
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+results/*/*/*/model/
+tiny_bert/
+
+# Processed datasets & Gradio logs (keep stats.json and labels.json for verification)
+data/raw/
+data/processed/*
+!data/processed/stats.json
+!data/processed/labels.json
 data/paper_dataset/
 .gradio/
 flagged/
 
-# OS & Editor files
+# OS, Office & Editor files
 .DS_Store
 Thumbs.db
-
+.~lock*
+*.swp
+.ipynb_checkpoints/
 __pycache__/
 *.pyc
-data/raw/
-results/*/*/*/model/
-tiny_bert/
-.ipynb_checkpoints/
+
+# Temporary smoke/dryrun outputs
 results_smoke*/
 results_timing*/
 results_dryrun/

@@ -1,0 +1,47 @@
+{
+  "inputs": [
+    "data/raw/elsahar/datasets/HTL.csv"
+  ],
+  "split_seed": 42,
+  "rows_in_raw_files": 15572,
+  "rows_after_cleaning_and_dedup": 15571,
+  "rows_used": 15571,
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "train": {
+    "n": 12456,
+    "class_counts": {
+      "negative": 2117,
+      "neutral": 1720,
+      "positive": 8619
+    },
+    "words_mean": 96.2,
+    "words_median": 73.0,
+    "words_p95": 233.0
+  },
+  "val": {
+    "n": 1557,
+    "class_counts": {
+      "negative": 265,
+      "neutral": 215,
+      "positive": 1077
+    },
+    "words_mean": 94.7,
+    "words_median": 72.0,
+    "words_p95": 225.0
+  },
+  "test": {
+    "n": 1558,
+    "class_counts": {
+      "negative": 265,
+      "neutral": 215,
+      "positive": 1078
+    },
+    "words_mean": 97.7,
+    "words_median": 74.0,
+    "words_p95": 228.0
+  }
+}
