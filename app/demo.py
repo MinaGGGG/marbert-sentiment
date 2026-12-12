@@ -3,7 +3,8 @@
 1. Train once with --save-model so the best weights are kept:
      python -m src.run_experiment --config configs/v4_extras.yaml --seed 1 --set batch_size=4 max_len=128 --save-model
 2. Start the app (run from the repository root):
-     python -m app.demo --model-dir results/processed/v4_extras/seed_1/model
+     python -m app.demo --model-dir results/processed/v4_extras/seed_1/model (Best model from step 1)
+     python -m app.demo --model-dir results/processed/paper/seed_1/model 
 """
 import argparse
 from pathlib import Path
