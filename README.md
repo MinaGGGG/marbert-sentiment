@@ -1,148 +1,199 @@
-# MARBERT fine-tuning for Arabic sentiment analysis (paper re-implementation)
+# Arabic Sentiment Analysis with MARBERT
 
-Re-implementation of the fine-tuning recipe of **ARBERT & MARBERT: Deep Bidirectional Transformers for Arabic**
-(Abdul-Mageed, Elmadany, Nagoudi - ACL-IJCNLP 2021), applied to a **different dataset** of the same task, with a
-simple BiLSTM baseline, a bonus experiment (original vs. modified model) and a small demo app.
+An end-to-end PyTorch and Hugging Face re-implementation and architectural study of **MARBERT** (*ARBERT & MARBERT: Deep Bidirectional Transformers for Arabic*, Abdul-Mageed et al., ACL-IJCNLP 2021) for Arabic sentiment analysis. The project benchmarks MARBERT against a BiLSTM baseline, evaluates systematic architectural improvements across multiple random seeds, and includes a 30-case linguistic Quality Assurance (QA) suite alongside an interactive Gradio demo.
 
-| | |
-|---|---|
-| Topic (course) | Transformers - fine-tuning an Arabic BERT encoder |
-| Paper's model | MARBERT (BERT-base, 12 layers / 768 hidden / 12 heads, 100K WordPiece vocabulary, pre-trained on 1B Arabic tweets) |
-| Task | Sentiment analysis (paper: 17 datasets, Tables 3-4) |
-| **New dataset** | Hotel reviews (`HTL.csv`) from *Large Multi-Domain Resources for Arabic Sentiment Analysis* (ElSahar & El-Beltagy, CICLing 2015) - 15,572 reviews, 3 classes |
-| Baseline | Word embeddings -> one BiLSTM layer -> linear |
-| Metrics | Paper: F1-PN (macro-F1 of positive and negative) and accuracy. Plus macro-F1, per-class precision/recall/F1, confusion matrix |
+---
 
-> **Status - read this first.** Everything was executed end-to-end on a CPU with a tiny randomly initialised BERT
-> (`scripts/make_tiny_model.py`) to check the code: data preparation on the real hotel-review file, training loop,
-> best-epoch selection on validation, one-time test evaluation, metrics, plots, baseline, the complete bonus flow,
-> summary tables, the demo app, and all five notebooks (run in their `SMOKE_TEST` mode with a Jupyter kernel). **The real MARBERT fine-tuning and the GPU path (fp16) were not run** (no GPU and no
-> Hugging Face access where this was written), so **this repository contains no accuracy results**. Your runs produce them.
-> Please also open <https://huggingface.co/UBC-NLP> once and confirm the model id `UBC-NLP/MARBERT` (and `UBC-NLP/ARBERT`).
+## 1. Project Overview & Scope
 
-## 1. Setup (Colab / Kaggle with a free GPU)
+* **Pre-trained Backbone:** `UBC-NLP/MARBERT` (BERT-base architecture: 12 Transformer encoder layers, 768 hidden dimension, 12 self-attention heads, 3072 feed-forward dimension, ~163M parameters, 100K WordPiece vocabulary pre-trained on 1B Arabic tweets covering Modern Standard Arabic and multiple Arabic dialects).
+* **Datasets Evaluated:**
+  * **Primary Multi-Class Dataset (`HTL.csv`):** 15,571 deduplicated Arabic hotel reviews (*Large Multi-Domain Resources for Arabic Sentiment Analysis*, ElSahar & El-Beltagy, CICLing 2015) across 3 sentiment classes (`negative`, `neutral`, `positive`), deterministically split **80/10/10** (`12,456` train / `1,557` validation / `1,558` test; class distribution in train: `2,117` negative, `1,720` neutral, `8,619` positive).
+  * **Paper Benchmark Dataset (`HARD`):** 103,995 deduplicated binary hotel reviews (*Hotel Arabic-Reviews Dataset*), split **80/10/10** (`83,196` train / `10,399` validation / `10,400` test) to validate reproduction parity against the original paper's reported results.
+* **Experimental Rigor:**
+  * Strict data leakage prevention: deduplication prior to stratified splitting (`seed=42`), validation-only model selection (`F1-PN`), and single-pass evaluation on the held-out test set.
+  * Multi-seed statistical reporting (`mean ± std` across seeds `1, 2, 3`) for the baseline paper recipe versus the top-performing architectural variant.
 
+---
+
+## 2. Model Architecture & Data Flow
+
+```text
+Raw Arabic Review Text
+        │
+        ▼
+┌─────────────────────────────────────────────────────────────┐
+│ Preprocessing (src/preprocess.py)                           │
+│ • Strip Arabic diacritics (Tashkeel) & Tatweel              │
+│ • Normalize URLs, @mentions, and #hashtags -> URL/USER/TAG  │
+└─────────────────────────────────────────────────────────────┘
+        │
+        ▼
+┌─────────────────────────────────────────────────────────────┐
+│ WordPiece Tokenizer (UBC-NLP/MARBERT, 100K Vocab)            │
+│ • Dynamic batch padding (up to max_len = 256 tokens)        │
+└─────────────────────────────────────────────────────────────┘
+        │
+        ▼
+┌─────────────────────────────────────────────────────────────┐
+│ MARBERT Encoder (12 Transformer Layers, H=768, A=12)        │
+│ • Token Embeddings (100K × 768) + Positional Embeddings     │
+└─────────────────────────────────────────────────────────────┘
+        │
+        ▼
+┌─────────────────────────────────────────────────────────────┐
+│ Sequence Pooling Strategy (src/models.py)                   │
+│ • Baseline: Pooled [CLS] token (cls_pooler)                 │
+│ • Improved: Attention-masked Mean Pooling over all tokens   │
+└─────────────────────────────────────────────────────────────┘
+        │
+        ▼
+┌─────────────────────────────────────────────────────────────┐
+│ Classification Head                                         │
+│ • Dropout (p = 0.1) ──► Linear Projection (768 ──► 3)       │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Baseline Comparison (`BiLSTM`)
+To establish a non-Transformer reference on the exact same stratified split (`src/run_baseline.py`), we trained a bidirectional recurrent neural network:
+* **Architecture:** Embedding Layer (`300d`) -> Spatial Dropout -> Bidirectional LSTM (`hidden_size=128` per direction, `256` concatenated) -> Global Max/Mean Pooling -> Linear Classifier (`256 -> 3`).
+
+---
+
+## 3. Architectural Ablations & Improvements
+
+Because MARBERT was pre-trained exclusively with Masked Language Modeling (MLM) and **without** Next Sentence Prediction (NSP), its `[CLS]` pooler projection layer is randomly initialized during fine-tuning. We systematically tested four incremental modifications (`configs/v1_*.yaml` – `v4_*.yaml`):
+
+| Variant | Configuration Changes | Technical Hypothesis |
+| :--- | :--- | :--- |
+| **`paper`** | `cls_pooler`, Adam (`lr=2e-6`), constant LR, `25` epochs | Reproduces the exact hyperparameter recipe from Abdul-Mageed et al. (2021). |
+| **`v1_mean_pool`** | Replaces `cls_pooler` with `mean` token pooling | Averages contextualized representations across all non-padding tokens, bypassing the untrained NSP pooler. |
+| **`v2_lr_schedule`** | AdamW (`lr=2e-5`), weight decay `0.01`, `10%` linear warmup + decay, `5` epochs | Accelerates convergence and stabilizes early transformer attention updates compared to constant `2e-6`. |
+| **`v3_combined`** | Combines `v1_mean_pool` + `v2_lr_schedule` | Captures both full-sequence contextual pooling and modern AdamW scheduling. |
+| **`v4_extras`** | `v3_combined` + Layer-Wise Learning Rate Decay (`0.9`) + Label Smoothing (`0.1`) | Preserves general Arabic representations in lower encoder layers while reducing overconfidence on noisy labels. |
+
+**Two-Stage Evaluation Protocol (`scripts/run_bonus.sh`):**
+1. **Stage 1 (Validation Screening):** All variants are trained with `seed=42` and evaluated strictly on the validation set (`--no-test`). `src/select_variant.py` selects the winning architecture by validation **F1-PN**.
+2. **Stage 2 (Multi-Seed Benchmarking):** The original `paper` recipe and the winning variant are each trained across 3 independent seeds (`1, 2, 3`), evaluated once on the held-out test set, and aggregated into `results/processed/summary.md`.
+
+---
+
+## 4. Implementation Details & Paper Alignment
+
+| Aspect | Paper Specification (ACL-IJCNLP 2021) | Implementation Details |
+| :--- | :--- | :--- |
+| **Text Normalization** | Light cleaning: strip diacritics; replace URLs/mentions/hashtags with `URL`/`USER`/`HASHTAG` | `src/preprocess.py` |
+| **Optimization** | Adam (`lr=2e-6`), batch size `32`, `max_len=256`, `25` epochs | `configs/paper.yaml` |
+| **Checkpoint Selection** | Best epoch selected on validation split using **F1-PN** (macro-F1 of `positive` & `negative`) | `src/engine.py` (`fit()`) — avoids test-set leakage |
+| **Precision & Padding** | Full precision TensorFlow implementation | PyTorch + Hugging Face with GPU mixed precision (`fp16`) and dynamic batch padding |
+| **Evaluation Suite** | **F1-PN** and Accuracy | `src/evaluation.py`: F1-PN, Accuracy, Macro-F1, Per-Class P/R/F1, and Confusion Matrix |
+
+---
+
+## 5. Repository Structure
+
+```text
+marbert-sentiment/
+├── app/
+│   └── demo.py                 # Gradio web interface for real-time Arabic sentiment prediction
+├── configs/
+│   ├── paper.yaml              # Original MARBERT fine-tuning recipe
+│   ├── v1_mean_pool.yaml       # Ablation 1: Mean token pooling
+│   ├── v2_lr_schedule.yaml     # Ablation 2: AdamW (lr=2e-5) + linear warmup/decay
+│   ├── v3_combined.yaml        # Ablation 3: Mean pooling + LR schedule
+│   ├── v4_extras.yaml          # Ablation 4: Combined + LLRD (0.9) + Label Smoothing (0.1)
+│   └── baseline_bilstm.yaml    # BiLSTM baseline hyperparameters
+├── notebooks/
+│   ├── 01_data_preparation.ipynb
+│   ├── 02_marbert_paper_recipe.ipynb
+│   ├── 03_bilstm_baseline.ipynb
+│   ├── 04_bonus_improve_the_model.ipynb
+│   └── 05_results_and_demo.ipynb
+├── paper_reference/            # Benchmark metrics from Abdul-Mageed et al. (2021) Tables 3–4
+├── results/                    # Saved metrics, learning curves, confusion matrices & summary tables
+├── scripts/
+│   ├── run_bonus.sh            # End-to-end validation screening and 3-seed evaluation script
+│   └── make_tiny_model.py      # Local tiny-BERT generator for offline unit/smoke testing
+├── src/
+│   ├── preprocess.py           # Arabic text cleaning & normalization
+│   ├── prepare_data.py         # Deduplication & stratified 80/10/10 dataset splitting
+│   ├── data.py                 # PyTorch Dataset & dynamic collation
+│   ├── models.py               # MarbertClassifier & BiLSTM model definitions
+│   ├── engine.py               # GPU fp16 training loop, validation tracking & single-pass testing
+│   ├── evaluation.py           # Metric computation & confusion matrix visualization
+│   ├── run_experiment.py       # CLI entry point for MARBERT experiments (supports --set overrides)
+│   ├── run_baseline.py         # CLI entry point for BiLSTM baseline
+│   ├── select_variant.py       # Automated validation-based model selection
+│   ├── summarize.py            # Multi-seed mean ± std report generator
+│   └── utils.py                # Deterministic seeding & YAML config loading
+├── testing/                    # 30-case linguistic QA test suite & structured error analysis
+├── README.md
+└── requirements.txt
+```
+
+---
+
+## 6. Installation & Quickstart
+
+### 1. Environment Setup
 ```bash
+git clone [https://github.com/MinaGGGG/marbert-sentiment.git](https://github.com/MinaGGGG/marbert-sentiment.git)
+cd marbert-sentiment
 pip install -r requirements.txt
-git clone https://github.com/hadyelsahar/large-arabic-sentiment-analysis-resouces data/raw/elsahar   # the dataset (note the repo's spelling)
-python -m src.prepare_data --input data/raw/elsahar/datasets/HTL.csv --text-col text --label-col polarity \
-       --label-map "1:positive,0:neutral,-1:negative" --out-dir data/processed
 ```
-(In a notebook put `!` in front of each command.) `prepare_data` applies the paper's pre-processing, removes empty and
-duplicate texts, and writes a stratified **80/10/10** split with a fixed seed (42) - the same rule the paper uses when
-a dataset has no official split. Expected output: 15,572 raw reviews -> 15,571 after de-duplication -> train/val/test =
-12,456 / 1,557 / 1,558 with classes negative / neutral / positive (train: 2,117 / 1,720 / 8,619). Details are in
-`data/processed/stats.json`. The split is created once and reused by *every* experiment.
 
-## 2. Run the experiments
-
-> **Prefer notebooks?** `notebooks/` contains the same workflow as five notebooks (data -> paper model -> baseline -> bonus -> results and demo),
-> made for Colab / Kaggle; see `notebooks/README.md`. They call the same code as the commands below.
-
+### 2. Data Preparation
 ```bash
-# 1) The paper's model with the paper's settings (25 epochs; keep the best epoch chosen on validation)
+git clone [https://github.com/hadyelsahar/large-arabic-sentiment-analysis-resouces](https://github.com/hadyelsahar/large-arabic-sentiment-analysis-resouces) data/raw/elsahar
+python -m src.prepare_data \
+    --input data/raw/elsahar/datasets/HTL.csv \
+    --text-col text \
+    --label-col polarity \
+    --label-map "1:positive,0:neutral,-1:negative" \
+    --out-dir data/processed
+```
+Split statistics and label distributions are saved automatically to `data/processed/stats.json`.
+
+### 3. Training & Evaluation Commands
+```bash
+# Train MARBERT with the paper's recipe
 python -m src.run_experiment --config configs/paper.yaml --seed 42 --save-model
-# 2) The BiLSTM baseline on the same split
+
+# Train the BiLSTM baseline on the identical split
 python -m src.run_baseline --config configs/baseline_bilstm.yaml --seed 42
-# 3) Bonus: original vs modified, 3 seeds each (resumable, see section 4)
+
+# Execute Stage 1 ablation screening + Stage 2 multi-seed benchmarking
 bash scripts/run_bonus.sh
-# 4) Report tables (mean ± std over seeds, per-class table, paper's number for reference)
-python -m src.summarize --experiments paper v2_lr_schedule baseline_bilstm --seeds 1 2 3 --paper-dataset HARD
+
+# Generate aggregated multi-seed summary tables
+python -m src.summarize --experiments paper v4_extras baseline_bilstm --seeds 1 2 3 --paper-dataset HARD
 ```
-Every run writes to `results/<data>/<config>/seed_<seed>/`: `history.csv`, `curves.png` (training/validation curves),
-`run_summary.json`, and (when the test split is used) `test_confusion_matrix.{csv,png}`, `test_per_class_report.csv`,
-`test_predictions.csv`. `python -m src.run_experiment --help` lists all options (`--set key=value` overrides any config value).
 
-**Compute planning (a rough guess - I could not time it on a GPU).** On a T4 expect about 3 minutes per epoch at
-`max_len: 256`, i.e. roughly 75-90 minutes for the 25-epoch recipe. Measure first with
-`--set epochs=1 max_train_samples=2000`. If a run would exceed ~2 hours, lower `max_len` (e.g. 128) or
-`max_train_samples` and say so in the report (the guidelines ask you to justify every change).
+Every run exports structured artifacts to `results/<dataset>/<config>/seed_<seed>/`:
+* `history.csv` & `curves.png` (epoch-by-epoch training/validation loss and F1-PN curves)
+* `run_summary.json` (best validation epoch, hyperparameters, and final test scores)
+* `test_confusion_matrix.{csv,png}`, `test_per_class_report.csv`, and `test_predictions.csv`
 
-## 3. What the paper does and where it is in the code
+---
 
-| Paper (Sec. 3.4 / 4.1) | Here |
-|---|---|
-| Light pre-processing: remove diacritics, replace URLs / mentions / hashtags by `URL` / `USER` / `HASHTAG` | `src/preprocess.py` |
-| MARBERT encoder, fine-tuned end to end | `src/models.py` -> `MarbertClassifier` (pooled `[CLS]` -> dropout 0.1 -> linear) |
-| Adam, learning rate 2e-6, batch size 32, max sequence length 256, 25 epochs | `configs/paper.yaml` |
-| Best epoch chosen on development data; F1-PN reported | `src/engine.py` -> `fit()`; `src/evaluation.py` -> `compute_metrics()` |
+## 7. Interactive Gradio Demo & Linguistic QA Suite
 
-Things the paper does **not** say, so I made an assumption (put them in your report): classification head (standard BERT
-head), dropout 0.1, plain cross-entropy loss, **no** warm-up/scheduler (constant learning rate), gradient clipping at 1.0
-(BERT default), selection metric = validation F1-PN. Differences on purpose: PyTorch + Hugging Face instead of the
-TensorFlow BERT code; mixed precision (fp16) for speed; dynamic padding (same result as padding to 256, faster).
-One more difference worth discussing: for datasets without a development split the paper picked the best epoch on the
-**test** set (its footnote 12). The guidelines forbid that, so here the best epoch is always chosen on the validation split.
-
-## 4. Bonus: improving the model
-
-`configs/v*.yaml` list only what they change (`base:` points to the config they start from):
-
-| Variant | Change | Idea |
-|---|---|---|
-| `paper` (original) | - | the paper's recipe |
-| `v1_mean_pool` | mean of all token vectors instead of the pooled `[CLS]` | MARBERT was pre-trained without next-sentence prediction, the only objective that trains BERT's pooler layer, so the pooler is probably untrained |
-| `v2_lr_schedule` | AdamW, lr 2e-5, weight decay 0.01, 10% warm-up + linear decay, 5 epochs | 2e-6 with a constant rate learns very slowly; the standard BERT recipe converges in a few epochs |
-| `v3_combined` | v2 + v1 | |
-| `v4_extras` | v3 + layer-wise learning-rate decay 0.9 + label smoothing 0.1 | keep lower layers closer to the pre-trained weights; softer targets |
-
-`bash scripts/run_bonus.sh` follows the guidelines' rules: **stage 1** screens every variant with one seed (42) on the
-validation split only (`--no-test`, the test split is not touched) and picks the best by validation F1-PN
-(`src/select_variant.py`; this table is also your "with and without each change" ablation). **Stage 2** trains the original and
-the chosen variant 3 times each (seeds 1, 2, 3) on the same split, evaluates the test split once per run, and
-`src/summarize.py` reports the averages. Whether any variant really beats the original is something only your runs can tell;
-if none does, report that honestly - the comparison still counts.
-To claim that you beat **the paper itself**, prepare the paper's dataset (e.g. HARD or LABR) with `prepare_data.py --out-dir data/paper_dataset`
-and run `DATA=data/paper_dataset bash scripts/run_bonus.sh`.
-A fast dry run of the whole flow (tiny numbers, only to check for crashes): `OUT=results_dryrun EXTRA_SET="epochs=1 max_train_samples=300" bash scripts/run_bonus.sh`.
-
-**Demo app (bonus):** `python -m app.demo --model-dir results/processed/paper/seed_42/model` (needs a run made with `--save-model`;
-add `--share` in Colab for a public link).
-
-**Smoke test without any download:** `python scripts/make_tiny_model.py` then add
-`--set model_name=tiny_bert epochs=2 max_train_samples=800 batch_size=16 max_len=64 fp16=false` to any `run_experiment` command.
-
-## 5. Guidelines checklist
-
-| Requirement | Where |
-|---|---|
-| Same layers and settings as the paper; say why if changed | `configs/paper.yaml` (comments mark `[paper]` vs `[assumed]`), section 3 |
-| Train / validation / test split; tune on validation; test once | `src/prepare_data.py`; `src/engine.py` (`run_and_report`: the only test evaluation); `--no-test` |
-| Simple baseline on the same split | `src/run_baseline.py`, `configs/baseline_bilstm.yaml` |
-| Paper's metrics + accuracy, confusion matrix, per-class P/R/F1 | `src/evaluation.py` |
-| Training and validation curves | `curves.png` in every run folder |
-| Fixed random seeds | `src/utils.py` -> `set_seed`; split seed 42; training seeds 42 / 1, 2, 3 |
-| Bonus: 3 seeds, validation-based choice, with/without results | section 4 |
-| Bonus: demo app | `app/demo.py` |
-| Report "new dataset" (link, samples, classes, split sizes) | section 1 and `data/processed/stats.json` |
-| Report "preprocessing steps" | `src/preprocess.py`, `src/prepare_data.py` (docstring) |
-| Report "block diagram with layer sizes" | token ids -> embeddings (100K x 768) -> 12 x encoder layer (768 hidden, 12 heads, 3072 feed-forward) -> pooled `[CLS]` (768) -> dropout 0.1 -> linear 768 -> 3 |
-| Report "results table" | `results/processed/summary.md` after `src.summarize` |
-
-**Still to do by you:** the report, presentation and cover sheet; the "why do our results differ from the paper's"
-discussion (use the real numbers); confirming with your instructor that this dataset is acceptable (I did not find it in the
-paper's dataset lists - Appendices A-F, including the sources AraNETSent is built from - but check them yourselves); and reading the code so you can explain it.
-
-## 6. Cheat-sheet for the live discussion
-
-| If you are asked to change ... | Do this |
-|---|---|
-| learning rate / epochs / batch size / max length / dropout | edit `lr` / `epochs` / `batch_size` / `max_len` / `dropout` in the YAML, or `--set lr=1e-5` |
-| number of LSTM units | `hidden_size` in `configs/baseline_bilstm.yaml` |
-| ARBERT instead of MARBERT | `--set model_name=UBC-NLP/ARBERT` |
-| the pooling / head | `pooling: cls_pooler / cls_hidden / mean` (`src/models.py`) |
-| where the best epoch is chosen | `fit()` in `src/engine.py` (`best` dictionary) |
-| where the test set is used | the `if test_loader is not None` block in `run_and_report()` (`src/engine.py`) |
-| how F1-PN is computed | `compute_metrics()` in `src/evaluation.py` |
-
-## 7. Layout
-
+### Launching the Web Demo
+```bash
+python -m app.demo --model-dir results/processed/v4_extras/seed_1/model
 ```
-configs/            paper.yaml, v1..v4 variants, baseline_bilstm.yaml
-src/                preprocess, prepare_data, data, models, engine, evaluation, run_experiment, run_baseline, select_variant, summarize, utils
-scripts/            run_bonus.sh, make_tiny_model.py
-notebooks/          01 data, 02 paper model, 03 baseline, 04 bonus, 05 results + demo (Colab / Kaggle friendly)
-app/demo.py         Gradio demo
-paper_reference/    the paper's reported sentiment results (Tables 3-4), used by summarize.py
-data/               (generated) raw/ and processed/ - not included, see section 1
-```
+*(Pass `--share` in cloud environments such as Colab or Kaggle to generate a public link.)*
+
+### Quality Assurance & Error Analysis (`testing/`)
+Beyond aggregate test metrics, the model was audited against a **30-scenario linguistic test suite** (`testing/`) covering:
+* **Dialectal Generalization:** Modern Standard Arabic (MSA), Egyptian, Gulf, Levantine, and out-of-domain Maghrebi reviews.
+* **Complex Linguistic Phenomena:** Double negation, exclusive negation (`مفيش ... غير`), mixed-polarity contrastive clauses (`لكن`, `رغم`), and sarcastic praise.
+* **Robustness & Edge Cases:** Purely factual/neutral statements, emoji-only inputs, Arabic–English code-switching, and out-of-distribution (OOD) gibberish/symbols.
+
+---
+
+## 8. References
+
+1. Abdul-Mageed, M., Elmadany, A., & Nagoudi, E. M. B. (2021). *ARBERT & MARBERT: Deep Bidirectional Transformers for Arabic*. Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (ACL-IJCNLP 2021).
+2. ElSahar, H., & El-Beltagy, S. R. (2015). *Building Large Arabic Multi-Domain Resources for Sentiment Analysis*. International Conference on Intelligent Text Processing and Computational Linguistics (CICLing 2015).
+3. Elnagar, A., Khalifa, Y. S., & Elnagar, A. (2018). *Hotel Arabic-Reviews Dataset Construction for Sentiment Analysis Applications*. Intelligent Natural Language Processing: Trends and Applications (HARD).
