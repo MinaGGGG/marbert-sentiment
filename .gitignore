@@ -1,0 +1,24 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Processed datasets & Gradio logs
+data/processed/
+data/paper_dataset/
+.gradio/
+flagged/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+
+__pycache__/
+*.pyc
+data/raw/
+results/*/*/*/model/
+tiny_bert/
+.ipynb_checkpoints/
+results_smoke*/
+results_timing*/
+results_dryrun/

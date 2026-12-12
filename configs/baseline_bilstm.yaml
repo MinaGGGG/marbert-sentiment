@@ -1,0 +1,25 @@
+# Simple baseline from the course: word embeddings -> ONE BiLSTM layer -> linear, trained from scratch.
+name: baseline_bilstm
+data_dir: data/processed
+max_len: 256            # same maximum length as the paper's model (in words here, in word-pieces for MARBERT)
+min_freq: 2             # words seen fewer than 2 times in TRAIN become <unk>
+max_vocab: 50000
+emb_dim: 128
+hidden_size: 128        # <- number of LSTM units (per direction)
+num_layers: 1
+dropout: 0.3
+batch_size: 64
+epochs: 20
+optimizer: adam
+lr: 1.0e-3              # <- learning rate
+grad_clip: 1.0
+fp16: false
+patience: 4             # stop when validation F1-PN has not improved for 4 epochs
+select_metric: f1_pn
+pos_label: positive
+neg_label: negative
+class_weights: none
+label_smoothing: 0.0
+max_train_samples: null
+num_workers: 0
+seed: 42

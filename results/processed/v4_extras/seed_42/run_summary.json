@@ -1,0 +1,65 @@
+{
+  "name": "v4_extras",
+  "seed": 42,
+  "select_metric": "f1_pn",
+  "best_epoch": 3,
+  "epochs_run": 5,
+  "best_val": {
+    "accuracy": 0.8625561978163134,
+    "f1_macro": 0.7698218844155789,
+    "f1_weighted": 0.8629520850171051,
+    "per_class": {
+      "negative": {
+        "precision": 0.8243727598566308,
+        "recall": 0.8679245283018868,
+        "f1": 0.8455882352941176,
+        "support": 265
+      },
+      "neutral": {
+        "precision": 0.5302325581395348,
+        "recall": 0.5302325581395348,
+        "f1": 0.5302325581395348,
+        "support": 215
+      },
+      "positive": {
+        "precision": 0.9397930385700847,
+        "recall": 0.9275766016713092,
+        "f1": 0.9336448598130841,
+        "support": 1077
+      }
+    },
+    "f1_pn": 0.8896165475536009
+  },
+  "train_seconds": 2119.0,
+  "test": null,
+  "config": {
+    "name": "v4_extras",
+    "model_name": "UBC-NLP/MARBERT",
+    "data_dir": "data/processed",
+    "max_len": 128,
+    "batch_size": 4,
+    "epochs": 5,
+    "optimizer": "adamw",
+    "lr": 2e-05,
+    "weight_decay": 0.01,
+    "scheduler": "linear",
+    "warmup_ratio": 0.1,
+    "pooling": "mean",
+    "dropout": 0.1,
+    "label_smoothing": 0.1,
+    "class_weights": "none",
+    "llrd": 0.9,
+    "grad_clip": 1.0,
+    "fp16": true,
+    "select_metric": "f1_pn",
+    "pos_label": "positive",
+    "neg_label": "negative",
+    "patience": null,
+    "max_train_samples": null,
+    "num_workers": 0,
+    "seed": 42
+  },
+  "n_train": 12456,
+  "n_val": 1557,
+  "n_test": null
+}

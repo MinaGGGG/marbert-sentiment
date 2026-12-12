@@ -1,0 +1,11 @@
+# Bonus variant 2 - change the OPTIMISATION: 10x larger learning rate with warm-up + linear decay, AdamW.
+# Why it might help: 2e-6 with a constant rate learns very slowly (hence 25 epochs); the usual BERT
+# recipe (2e-5, warm-up, decay, weight decay) usually converges in a few epochs and generalises as well or better.
+base: paper.yaml
+name: v2_lr_schedule
+optimizer: adamw
+lr: 2.0e-5
+weight_decay: 0.01
+scheduler: linear
+warmup_ratio: 0.1
+epochs: 5

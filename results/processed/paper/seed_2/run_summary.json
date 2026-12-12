@@ -1,0 +1,91 @@
+{
+  "name": "paper",
+  "seed": 2,
+  "select_metric": "f1_pn",
+  "best_epoch": 3,
+  "epochs_run": 25,
+  "best_val": {
+    "accuracy": 0.8644829800899165,
+    "f1_macro": 0.7719381693932115,
+    "f1_weighted": 0.8633868046458856,
+    "per_class": {
+      "negative": {
+        "precision": 0.8473282442748091,
+        "recall": 0.8377358490566038,
+        "f1": 0.8425047438330171,
+        "support": 265
+      },
+      "neutral": {
+        "precision": 0.5507246376811594,
+        "recall": 0.5302325581395348,
+        "f1": 0.5402843601895735,
+        "support": 215
+      },
+      "positive": {
+        "precision": 0.9283088235294118,
+        "recall": 0.9377901578458682,
+        "f1": 0.9330254041570438,
+        "support": 1077
+      }
+    },
+    "f1_pn": 0.8877650739950305
+  },
+  "train_seconds": 9986.8,
+  "test": {
+    "accuracy": 0.8671373555840821,
+    "f1_macro": 0.7770144460655776,
+    "f1_weighted": 0.8668118306106254,
+    "per_class": {
+      "negative": {
+        "precision": 0.8333333333333334,
+        "recall": 0.8679245283018868,
+        "f1": 0.8502772643253235,
+        "support": 265
+      },
+      "neutral": {
+        "precision": 0.5523809523809524,
+        "recall": 0.5395348837209303,
+        "f1": 0.5458823529411765,
+        "support": 215
+      },
+      "positive": {
+        "precision": 0.9375,
+        "recall": 0.9322820037105751,
+        "f1": 0.9348837209302325,
+        "support": 1078
+      }
+    },
+    "f1_pn": 0.892580492627778,
+    "loss": 0.6030973121006787
+  },
+  "config": {
+    "name": "paper",
+    "model_name": "UBC-NLP/MARBERT",
+    "data_dir": "data/processed",
+    "max_len": 128,
+    "batch_size": 4,
+    "epochs": 25,
+    "optimizer": "adam",
+    "lr": 2e-06,
+    "weight_decay": 0.0,
+    "scheduler": "none",
+    "warmup_ratio": 0.0,
+    "pooling": "cls_pooler",
+    "dropout": 0.1,
+    "label_smoothing": 0.0,
+    "class_weights": "none",
+    "llrd": 1.0,
+    "grad_clip": 1.0,
+    "fp16": true,
+    "select_metric": "f1_pn",
+    "pos_label": "positive",
+    "neg_label": "negative",
+    "patience": null,
+    "max_train_samples": null,
+    "num_workers": 0,
+    "seed": 42
+  },
+  "n_train": 12456,
+  "n_val": 1557,
+  "n_test": 1558
+}

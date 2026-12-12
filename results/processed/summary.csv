@@ -1,0 +1,7 @@
+experiment,split,n_seeds,accuracy_mean,accuracy_std,f1_macro_mean,f1_macro_std,f1_pn_mean,f1_pn_std
+paper,test,3,86.029,0.623,76.094,1.586,88.56,0.623
+v4_extras,test,3,86.329,0.588,76.203,0.924,88.808,0.693
+baseline_bilstm,test,3,80.937,1.23,66.559,2.171,81.414,1.776
+paper,validation,3,86.448,0.257,76.704,0.425,88.828,0.16
+v4_extras,validation,3,86.834,0.193,76.95,0.508,88.693,0.179
+baseline_bilstm,validation,3,81.353,0.267,66.91,0.981,81.703,0.764

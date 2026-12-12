@@ -1,0 +1,6 @@
+# Bonus variant 1 - change the HEAD: average all token vectors instead of the pooled [CLS] vector.
+# Why it might help: MARBERT was pre-trained without next-sentence prediction, BERT's pooler layer
+# (trained only by that objective) is probably untrained; mean pooling uses the well-trained token vectors directly.
+base: paper.yaml
+name: v1_mean_pool
+pooling: mean

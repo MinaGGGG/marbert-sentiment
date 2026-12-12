@@ -1,0 +1,92 @@
+{
+  "name": "baseline_bilstm",
+  "seed": 3,
+  "select_metric": "f1_pn",
+  "best_epoch": 6,
+  "epochs_run": 10,
+  "best_val": {
+    "accuracy": 0.8105330764290302,
+    "f1_macro": 0.6583829417800109,
+    "f1_weighted": 0.7974495470331049,
+    "per_class": {
+      "negative": {
+        "precision": 0.7857142857142857,
+        "recall": 0.7056603773584905,
+        "f1": 0.7435387673956262,
+        "support": 265
+      },
+      "neutral": {
+        "precision": 0.39473684210526316,
+        "recall": 0.27906976744186046,
+        "f1": 0.32697547683923706,
+        "support": 215
+      },
+      "positive": {
+        "precision": 0.869751499571551,
+        "recall": 0.9424326833797586,
+        "f1": 0.9046345811051694,
+        "support": 1077
+      }
+    },
+    "f1_pn": 0.8240866742503978
+  },
+  "train_seconds": 401.5,
+  "test": {
+    "accuracy": 0.8234916559691913,
+    "f1_macro": 0.6885935313011137,
+    "f1_weighted": 0.8152495951615817,
+    "per_class": {
+      "negative": {
+        "precision": 0.7647058823529411,
+        "recall": 0.7358490566037735,
+        "f1": 0.75,
+        "support": 265
+      },
+      "neutral": {
+        "precision": 0.4583333333333333,
+        "recall": 0.3581395348837209,
+        "f1": 0.402088772845953,
+        "support": 215
+      },
+      "positive": {
+        "precision": 0.8907488986784141,
+        "recall": 0.937847866419295,
+        "f1": 0.9136918210573881,
+        "support": 1078
+      }
+    },
+    "f1_pn": 0.831845910528694,
+    "loss": 1.314487281887139
+  },
+  "config": {
+    "name": "baseline_bilstm",
+    "data_dir": "data/processed",
+    "max_len": 128,
+    "min_freq": 2,
+    "max_vocab": 50000,
+    "emb_dim": 128,
+    "hidden_size": 128,
+    "num_layers": 1,
+    "dropout": 0.3,
+    "batch_size": 4,
+    "epochs": 20,
+    "optimizer": "adam",
+    "lr": 0.001,
+    "grad_clip": 1.0,
+    "fp16": true,
+    "patience": 4,
+    "select_metric": "f1_pn",
+    "pos_label": "positive",
+    "neg_label": "negative",
+    "class_weights": "none",
+    "label_smoothing": 0.0,
+    "max_train_samples": null,
+    "num_workers": 0,
+    "seed": 42
+  },
+  "n_train": 12456,
+  "n_val": 1557,
+  "n_test": 1558,
+  "vocab_size": 40038,
+  "n_parameters": 5389827
+}

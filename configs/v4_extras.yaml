@@ -1,0 +1,7 @@
+# Bonus variant 4 = variant 3 + two regularisers:
+#  - layer-wise learning-rate decay 0.9 (lower layers change less, which keeps pre-trained knowledge),
+#  - label smoothing 0.1 (softer targets, less over-confidence).
+base: v3_combined.yaml
+name: v4_extras
+llrd: 0.9
+label_smoothing: 0.1

@@ -1,0 +1,28 @@
+# ORIGINAL model = the fine-tuning recipe of the ARBERT & MARBERT paper (Sec. 3.4, 4.1).
+# Comments say where each value comes from: [paper] = stated in the paper,
+# [assumed] = the paper does not say, so we use the usual BERT default (and mention it in the report).
+name: paper
+model_name: UBC-NLP/MARBERT        # [paper] MARBERT: BERT-base (12 layers, 768 hidden, 12 heads), 100K WordPiece vocab
+data_dir: data/processed
+max_len: 256                       # [paper] input sequence length 256
+batch_size: 32                     # [paper] 32
+epochs: 25                         # [paper] 25 epochs, best epoch chosen on the development data
+optimizer: adam                    # [paper] Adam
+lr: 2.0e-6                         # [paper] 2e-6
+weight_decay: 0.0                  # [assumed] plain Adam
+scheduler: none                    # [assumed] not mentioned -> constant learning rate, no warm-up
+warmup_ratio: 0.0
+pooling: cls_pooler                # [assumed] standard BERT head: pooled [CLS] -> dropout -> linear
+dropout: 0.1                       # [assumed] BERT default
+label_smoothing: 0.0               # [assumed] plain cross-entropy
+class_weights: none
+llrd: 1.0                          # one learning rate for all layers
+grad_clip: 1.0                     # [assumed] the original BERT code clips the gradient norm at 1.0
+fp16: true                         # speed only (mixed precision on the GPU)
+select_metric: f1_pn               # best epoch chosen on validation F1-PN (the paper's sentiment metric)
+pos_label: positive
+neg_label: negative
+patience: null                     # no early stopping: run all epochs, keep the best one
+max_train_samples: null            # set a number only for quick checks or very large datasets
+num_workers: 0
+seed: 42

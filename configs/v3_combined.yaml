@@ -1,0 +1,4 @@
+# Bonus variant 3 = variant 2 (optimisation) + variant 1 (mean pooling).
+base: v2_lr_schedule.yaml
+name: v3_combined
+pooling: mean
