@@ -58,7 +58,7 @@ Raw Arabic Review Text
 ### BiLSTM Baseline (`src/models.py` -> `BiLSTMClassifier`)
 To establish a non-Transformer reference on the identical stratified split (`src/run_baseline.py`), we implemented a single-layer bidirectional LSTM:
 * **Architecture:** Embedding Layer (`128d`) -> 1-layer Bidirectional LSTM (`hidden_size=128` per direction, `256` concatenated) -> Last Forward/Backward Hidden-State Concatenation -> Dropout (`p = 0.3`) -> Linear Classifier (`256 -> 3`).
-* **Training Settings:** Multi-seed evaluation runs (`seeds 1, 2, 3`) were trained with `batch_size=4` and `max_len=128` to match the Transformer input pipeline (while the initial `seed=42` baseline run used the default `configs/baseline_bilstm.yaml` values of `batch_size=64, max_len=256`).
+* **Training Settings:** Multi-seed evaluation runs (`seeds 1, 2, 3`) were executed with `batch_size=4`, `max_len=128`, and `fp16=true` via the shared notebook CLI override (while the initial `seed=42` baseline run used the default `configs/baseline_bilstm.yaml` values of `batch_size=64, max_len=256, fp16=false`). The updated notebook 04 and `scripts/run_bonus.sh` keep the BiLSTM on its own `configs/baseline_bilstm.yaml` defaults for future runs.
 
 ---
 
@@ -75,8 +75,8 @@ Because MARBERT was pre-trained exclusively with Masked Language Modeling (MLM) 
 | **`v4_extras`** | `v3_combined` + Layer-Wise Learning Rate Decay (`0.9`) + Label Smoothing (`0.1`) | Preserves general Arabic representations in lower encoder layers while reducing overconfidence on noisy labels. |
 
 **Two-Stage Evaluation Protocol (`scripts/run_bonus.sh`):**
-1. **Stage 1 (Validation Screening):** All variants are trained with `seed=42` and evaluated strictly on the validation set (`--no-test`). `src/select_variant.py` selects `v4_extras` as the top variant by validation **F1-PN** (`0.8896` vs. `0.8857`, `0.8830`, `0.8798`).
-2. **Stage 2 (Multi-Seed Benchmarking):** The `paper` recipe and `v4_extras` are each trained across 3 independent seeds (`1, 2, 3`), evaluated once on the held-out test set, and aggregated into `results/processed/summary.md`. Across the 3 seeds, `v4_extras` achieves a marginal improvement of `+0.30%` Accuracy (`86.33 ± 0.59%` vs. `86.03 ± 0.62%`) and `+0.25%` F1-PN (`88.81 ± 0.69%` vs. `88.56 ± 0.62%`) over the paper recipe, remaining within one standard deviation while converging in 5 epochs instead of 25.
+1. **Stage 1 (Validation Screening):** All four candidate variants are trained with `seed=42` and evaluated strictly on the validation set (`--no-test`). `src/select_variant.py` ranks `v4_extras` 1st among the four candidates by validation **F1-PN** (`0.8896` vs. `0.8857`, `0.8830`, `0.8798`), though none exceeded the `seed=42` `paper` baseline on validation (`0.8914`).
+2. **Stage 2 (Multi-Seed Benchmarking):** The `paper` recipe and `v4_extras` are each trained across 3 independent seeds (`1, 2, 3`), evaluated once on the held-out test set, and aggregated into `results/processed/summary.md`. Across the 3 seeds, `v4_extras` achieves a marginal test difference of `+0.30%` Accuracy (`86.33 ± 0.59%` vs. `86.03 ± 0.62%`) and `+0.25%` F1-PN (`88.81 ± 0.69%` vs. `88.56 ± 0.62%`) over `paper` (while slightly trailing `paper` on validation F1-PN: `88.69 ± 0.18%` vs. `88.83 ± 0.16%`). Overall this is within one standard deviation ("no clear difference" in accuracy/F1-PN), with the practical benefit of converging in 5 epochs instead of 25 (~35 mins vs. ~2.8 hours).
 
 ---
 
@@ -86,8 +86,8 @@ While `configs/paper.yaml` preserves the exact reference values from Abdul-Magee
 
 | Hyperparameter / Aspect | Paper Specification (ACL-IJCNLP 2021) | Actual Executed Runs (`config.json`) | Justification for Deviation |
 | :--- | :--- | :--- | :--- |
-| **Batch Size** | `32` | `4` | Adjusted to fit within free cloud GPU VRAM limits without Out-of-Memory (OOM) errors. |
-| **Max Sequence Length** | `256` | `128` | Hotel reviews in `HTL` are concise; `128` tokens cover the review content while reducing attention memory footprint. |
+| **Batch Size** | `32` | `4` (no gradient accumulation in saved runs) | Adjusted to fit within free cloud GPU VRAM limits without Out-of-Memory (OOM) errors; `src/engine.py` now supports `grad_accum_steps=8` so future runs can preserve effective batch size `32`. |
+| **Max Sequence Length** | `256` | `128` | Chosen to reduce attention memory footprint and runtime on free GPUs. Note: in `data/processed/train.csv`, median length is `94` WordPiece tokens (`p95 = 295.2`), so `33.4%` of training reviews are truncated at `128` (vs. `8.2%` at `256`). |
 | **Training Runtime** | ~2 hours target budget | `2.77 – 2.96` hours per 25-epoch `paper` run | Using `batch_size=4` over 25 full epochs increased gradient update steps per epoch on a free T4 GPU (`v4_extras` runs in ~35 mins due to 5-epoch schedule). |
 | **Optimizer & LR** | Adam (`lr=2e-6`), constant LR | Adam (`lr=2e-6`), constant LR (`paper`) | Exact match with the paper's fine-tuning recipe. |
 | **Epochs & Selection** | `25` epochs, best on dev | `25` epochs, best on validation **F1-PN** | Exact match; validation-only selection avoids test-set leakage. |

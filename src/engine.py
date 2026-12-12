@@ -7,6 +7,7 @@ Protocol (guidelines, Sec. 7):
   * all tuning decisions use validation results only,
   * the TEST split is evaluated exactly once, at the very end, with the best-epoch weights.
 """
+import math
 import time
 
 import pandas as pd
@@ -36,7 +37,9 @@ def build_scheduler(optimizer, cfg, steps_per_epoch):
     """'none' = constant learning rate (the paper). 'linear' = linear warm-up, then linear decay to 0."""
     if cfg.get("scheduler", "none") == "none":
         return None
-    total = steps_per_epoch * cfg["epochs"]
+    grad_accum = max(1, int(cfg.get("grad_accum_steps", 1)))
+    opt_steps_per_epoch = math.ceil(steps_per_epoch / grad_accum)
+    total = opt_steps_per_epoch * cfg["epochs"]
     warmup = int(float(cfg.get("warmup_ratio", 0.0)) * total)
 
     def lr_lambda(step):
@@ -75,11 +78,24 @@ def fit(model, train_loader, val_loader, forward, optimizer, scheduler, loss_fn,
     monitor_ce = nn.CrossEntropyLoss()                       # plain CE, so curves are comparable across variants
     select_metric = cfg.get("select_metric", "f1_pn")
     patience = cfg.get("patience")
+    grad_accum = max(1, int(cfg.get("grad_accum_steps", 1)))
     pos, neg = cfg.get("pos_label", "positive"), cfg.get("neg_label", "negative")
 
     history, bad_epochs = [], 0
     best = {"score": -1.0, "epoch": 0, "state": None, "metrics": None}
     start = time.time()
+
+    def _optimizer_step():
+        if cfg.get("grad_clip"):
+            scaler.unscale_(optimizer)  # clip real (un-scaled) gradients
+            nn.utils.clip_grad_norm_(model.parameters(), float(cfg["grad_clip"]))
+        old_scale = scaler.get_scale()
+        scaler.step(optimizer)
+        scaler.update()
+        optimizer.zero_grad(set_to_none=True)
+        # Only step the LR scheduler when the optimizer step was not skipped due to fp16 overflow.
+        if scheduler is not None and (not use_amp or scaler.get_scale() >= old_scale):
+            scheduler.step()
 
     for epoch in range(1, cfg["epochs"] + 1):
         model.train()
@@ -87,21 +103,21 @@ def fit(model, train_loader, val_loader, forward, optimizer, scheduler, loss_fn,
         loss_sum = torch.zeros((), device=device)
         correct = torch.zeros((), device=device)
         seen = 0
-        for batch in tqdm(train_loader, desc=f"epoch {epoch}/{cfg['epochs']}", leave=False):
+        n_batches = len(train_loader)
+        optimizer.zero_grad(set_to_none=True)
+        for step_idx, batch in enumerate(tqdm(train_loader, desc=f"epoch {epoch}/{cfg['epochs']}", leave=False), start=1):
             batch = to_device(batch, device)
-            optimizer.zero_grad(set_to_none=True)
             with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=use_amp):
                 logits = forward(model, batch)
             logits = logits.float()
-            loss = loss_fn(logits, batch["labels"])
+            # Scale by the actual number of micro-batches in the current accumulation window.
+            rem = n_batches % grad_accum
+            in_tail = rem != 0 and step_idx > n_batches - rem
+            window = rem if in_tail else grad_accum
+            loss = loss_fn(logits, batch["labels"]) / window
             scaler.scale(loss).backward()
-            if cfg.get("grad_clip"):
-                scaler.unscale_(optimizer)  # clip real (un-scaled) gradients
-                nn.utils.clip_grad_norm_(model.parameters(), float(cfg["grad_clip"]))
-            scaler.step(optimizer)
-            scaler.update()
-            if scheduler is not None:
-                scheduler.step()
+            if step_idx % grad_accum == 0 or step_idx == n_batches:
+                _optimizer_step()
             with torch.no_grad():
                 bs = len(batch["labels"])
                 loss_sum += monitor_ce(logits, batch["labels"]) * bs
@@ -135,7 +151,8 @@ def fit(model, train_loader, val_loader, forward, optimizer, scheduler, loss_fn,
                 print(f"early stopping: no improvement in {patience} epochs")
                 break
 
-    model.load_state_dict(best["state"])  # go back to the best epoch
+    if best["state"] is not None:
+        model.load_state_dict(best["state"])  # go back to the best epoch
     return history, best, time.time() - start
 
 

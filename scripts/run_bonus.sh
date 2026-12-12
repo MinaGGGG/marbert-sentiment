@@ -29,9 +29,13 @@ BEST=$(cat "$OUT/$(basename "$DATA")/best_variant.txt")
 
 echo "=== Stage 2: original vs $BEST, 3 seeds each, test evaluated once per run ==="
 for seed in 1 2 3; do
+  SAVE_FLAG=""
+  if [ "$seed" -eq 1 ]; then
+    SAVE_FLAG="--save-model"
+  fi
   python -m src.run_experiment --config configs/paper.yaml --data-dir "$DATA" --out-root "$OUT" --seed $seed $SET_ARGS
-  python -m src.run_experiment --config configs/$BEST.yaml --data-dir "$DATA" --out-root "$OUT" --seed $seed $SET_ARGS
-  python -m src.run_baseline --config configs/baseline_bilstm.yaml --data-dir "$DATA" --out-root "$OUT" --seed $seed $SET_ARGS
+  python -m src.run_experiment --config configs/$BEST.yaml --data-dir "$DATA" --out-root "$OUT" --seed $seed $SAVE_FLAG $SET_ARGS
+  python -m src.run_baseline --config configs/baseline_bilstm.yaml --data-dir "$DATA" --out-root "$OUT" --seed $seed
 done
 
 echo "=== Summary ==="
