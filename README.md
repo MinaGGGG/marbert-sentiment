@@ -8,7 +8,9 @@ An end-to-end PyTorch and Hugging Face re-implementation and architectural study
 
 * **Pre-trained Backbone:** `UBC-NLP/MARBERT` (BERT-base architecture: 12 Transformer encoder layers, 768 hidden dimension, 12 self-attention heads, 3072 feed-forward dimension, ~163M parameters, 100K WordPiece vocabulary pre-trained on 1B Arabic tweets covering Modern Standard Arabic and multiple Arabic dialects).
 * **Primary Dataset (`HTL.csv`):** 15,571 deduplicated Arabic hotel reviews (*Large Multi-Domain Resources for Arabic Sentiment Analysis*, ElSahar & El-Beltagy, CICLing 2015) across 3 sentiment classes (`negative`, `neutral`, `positive`), deterministically split **80/10/10** (`12,456` train / `1,557` validation / `1,558` test; class distribution in train: `2,117` negative, `1,720` neutral, `8,619` positive).
-* **Cross-Dataset Reference (`HARD`):** Results from the original paper on the binary *Hotel Arabic-Reviews Dataset* (`96.17%` accuracy) are included in `results/processed/summary.md` strictly as an external cross-dataset reference, as our evaluation focuses on the 3-class `HTL` dataset.
+* **Paper Reference Benchmarks (`HARD` & `ArSAS`):**
+  * `HARD` (binary *Hotel Arabic-Reviews Dataset*, `96.17%` accuracy) is included in `results/processed/summary.md` as a domain-aligned cross-dataset reference.
+  * `ArSAS` (3-class Arabic sentiment dataset, `93.00%` F1-PN) serves as a metric-aligned 3-class reference for `F1-PN` comparisons.
 * **Experimental Rigor:**
   * Strict data leakage prevention: deduplication prior to stratified splitting (`seed=42`), validation-only model selection (`F1-PN`), and single-pass evaluation on the held-out test set.
   * Multi-seed statistical reporting (`mean ± std` across seeds `1, 2, 3`) for the baseline paper recipe versus the top-performing architectural variant.
@@ -98,7 +100,7 @@ While `configs/paper.yaml` preserves the exact reference values from Abdul-Magee
 ```text
 marbert-sentiment/
 ├── app/
-│   └── demo.py                 # Gradio web interface for real-time Arabic sentiment prediction
+│   └── demo.py                 # Gradio web interface with multi-checkpoint dropdown support
 ├── configs/
 │   ├── paper.yaml              # Reference MARBERT fine-tuning recipe
 │   ├── v1_mean_pool.yaml       # Ablation 1: Mean token pooling
@@ -144,14 +146,14 @@ marbert-sentiment/
 
 ### 1. Environment Setup
 ```bash
-git clone [https://github.com/MinaGGGG/marbert-sentiment.git](https://github.com/MinaGGGG/marbert-sentiment.git)
+git clone https://github.com/MinaGGGG/marbert-sentiment.git
 cd marbert-sentiment
-pip install -r requirements.txt
+pip install -r requirements.txt   # requires gradio>=4.44 for RTL textbox support in app/demo.py
 ```
 
 ### 2. Data Preparation
 ```bash
-git clone [https://github.com/hadyelsahar/large-arabic-sentiment-analysis-resouces](https://github.com/hadyelsahar/large-arabic-sentiment-analysis-resouces) data/raw/elsahar
+git clone https://github.com/hadyelsahar/large-arabic-sentiment-analysis-resouces data/raw/elsahar
 python -m src.prepare_data \
     --input data/raw/elsahar/datasets/HTL.csv \
     --text-col text \
@@ -172,7 +174,7 @@ python -m src.run_baseline --config configs/baseline_bilstm.yaml --seed 1 --set 
 # Execute Stage 1 ablation screening + Stage 2 multi-seed benchmarking
 EXTRA_SET="batch_size=4 max_len=128" bash scripts/run_bonus.sh
 
-# Generate aggregated multi-seed summary tables
+# Generate aggregated multi-seed summary tables (use HARD for hotel-domain ref or ArSAS for 3-class F1-PN ref)
 python -m src.summarize --experiments paper v4_extras baseline_bilstm --seeds 1 2 3 --paper-dataset HARD
 ```
 
@@ -181,16 +183,16 @@ python -m src.summarize --experiments paper v4_extras baseline_bilstm --seeds 1 
 ## 7. Interactive Gradio Demo & Linguistic QA Suite
 
 ### Launching the Web Demo
-Because model weight files (~650 MB) are excluded from Git via `.gitignore`, train and save a checkpoint first before launching the demo from a fresh clone:
+Because model weight files (~650 MB) are excluded from Git via `.gitignore`, train and save a checkpoint first before launching the demo from a fresh clone (requires `gradio>=4.44` for native RTL Arabic input support):
 
 ```bash
 # 1. Train and save the winning v4_extras model weights
 python -m src.run_experiment --config configs/v4_extras.yaml --seed 1 --set batch_size=4 max_len=128 --save-model
 
-# 2. Launch the Gradio web interface
+# 2. Launch the Gradio web interface (also supports switching to results/processed/paper/seed_42/model)
 python -m app.demo --model-dir results/processed/v4_extras/seed_1/model
 ```
-*(Pass `--share` in cloud environments such as Colab or Kaggle to generate a public link.)*
+*(Pass `--share` in cloud environments such as Colab or Kaggle to generate a public link. If multiple saved checkpoints exist locally, the Gradio UI dropdown allows switching between them seamlessly.)*
 
 ### Quality Assurance & Error Analysis (`testing/`)
 Beyond aggregate test metrics, the model was audited against linguistic test scenarios in `testing/` covering:
