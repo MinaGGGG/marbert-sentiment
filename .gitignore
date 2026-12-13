@@ -1,0 +1,26 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode and cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Jupyter notebooks cache
+.ipynb_checkpoints/
+
+# Large model checkpoints (keep the folder via .gitkeep)
+checkpoints/*
+!checkpoints/.gitkeep
+*.pt
+*.pth
+*.bin
+*.safetensors
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
