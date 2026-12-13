@@ -1,9 +1,7 @@
-import os
 import warnings
 from collections.abc import Sequence
 from pathlib import Path
 
-os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib")
 import matplotlib
 
 matplotlib.use("Agg")

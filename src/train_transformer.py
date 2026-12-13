@@ -12,7 +12,6 @@ from torch.utils.data import DataLoader, Dataset
 from transformers import (
     AutoTokenizer,
     get_cosine_schedule_with_warmup,
-    get_linear_schedule_with_warmup,
 )
 
 from src.metrics import compute_metrics, plot_confusion_matrix, plot_training_curves
@@ -76,7 +75,6 @@ def build_optimizer_grouped_params(
     groups = []
     # Head gets 2x base lr (or base lr for stability; use 2x capped gently)
     head_lr = lr * 2.0
-    assigned = set()
 
     for name, param in model.named_parameters():
         if not param.requires_grad:
@@ -84,19 +82,15 @@ def build_optimizer_grouped_params(
         wd = 0.0 if any(nd in name for nd in no_decay) else weight_decay
         if not name.startswith("encoder."):
             groups.append({"params": [param], "weight_decay": wd, "lr": head_lr})
-            assigned.add(name)
         elif "embeddings" in name:
             layer_lr = lr * (llrd ** (num_layers + 1))
             groups.append({"params": [param], "weight_decay": wd, "lr": layer_lr})
-            assigned.add(name)
         elif "encoder.encoder.layer." in name:
             layer_idx = int(name.split("encoder.encoder.layer.")[1].split(".")[0])
             layer_lr = lr * (llrd ** (num_layers - layer_idx))
             groups.append({"params": [param], "weight_decay": wd, "lr": layer_lr})
-            assigned.add(name)
         else:
             groups.append({"params": [param], "weight_decay": wd, "lr": lr})
-            assigned.add(name)
     return groups
 
 
@@ -223,8 +217,6 @@ def run_training(
     scheduler = None
     if scheduler_type == "cosine":
         scheduler = get_cosine_schedule_with_warmup(optimizer, warmup_steps, total_steps)
-    elif scheduler_type == "linear":
-        scheduler = get_linear_schedule_with_warmup(optimizer, warmup_steps, total_steps)
 
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
 
@@ -401,7 +393,7 @@ if __name__ == "__main__":
     parser.add_argument("--lr", type=float, default=None)
     parser.add_argument("--weight-decay", type=float, default=None)
     parser.add_argument("--warmup-ratio", type=float, default=None)
-    parser.add_argument("--scheduler", choices=["constant", "cosine", "linear"], default=None)
+    parser.add_argument("--scheduler", choices=["constant", "cosine"], default=None)
     parser.add_argument("--label-smoothing", type=float, default=None)
     parser.add_argument("--llrd", type=float, default=1.0)
     parser.add_argument("--msd-dropout", type=float, default=0.3)

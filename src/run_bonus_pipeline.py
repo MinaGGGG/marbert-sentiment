@@ -2,13 +2,7 @@
 
 import contextlib
 import json
-import os
-import warnings
 from pathlib import Path
-
-os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib")
-os.environ.setdefault("HF_HUB_OFFLINE", "1")
-warnings.filterwarnings("ignore")
 
 from src.evaluate_all import main as evaluate_all_main
 from src.train_transformer import run_training
