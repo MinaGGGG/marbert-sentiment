@@ -1,0 +1,68 @@
+1. Project Idea
+re-implement a published deep learning model. First, you read a recent paper
+that applies a model to a dataset, and you report what it does: the task, the data, the model, the
+training settings and the results. Then you implement the same model yourselves, apply it to a different
+dataset of the same type of task, compare your results with the paper's results and with a simpler
+baseline, and explain the differences.
+Example: a paper classifies chest X-ray images using a CNN. You implement the same CNN and train it on
+a brain tumor MRI dataset.
+Your results do not have to beat the paper's. Results on a new dataset are often lower.
+
+
+2. Topics
+The main model in your paper must come from the course topics:
+TopicWhat the paper's model looks like
+ANN : A fully connected network (MLP), usually on tabular data
+CNN : Convolutional layers for images (a pretrained CNN is also
+accepted)
+RNN, GRU, LSTM : Recurrent layers for sequences: text, time series or sensor
+signals
+Bidirectional
+LSTMA BiLSTM : for text classification or sequence labeling (for
+example NER)
+Transformers : Fine-tuning an encoder such as BERT, DistilBERT or
+AraBERT on text, or a small Transformer trained from
+scratch
+LLM fine-tuning : Fine-tuning a small open LLM, usually with LoRA
+Combinations are accepted (e.g. CNN + LSTM).
+
+
+7. Implementation Rules
+• Implement the paper's model with the same layers and settings. If you change something (e.g. a
+smaller batch size), say why.
+• Train the model, or fine-tune a pretrained one, on the new dataset yourselves.
+• Split the data into training, validation and test sets. Tune on the validation set only, and use the test
+set once at the end. For time series, split by time.
+• Train a simple baseline from the course on the same split (e.g. an MLP or one LSTM layer).
+• Report the paper's metrics, plus: accuracy, confusion matrix and per-class precision, recall and F1
+(classification); MAE and RMSE (forecasting); entity-level F1 with seqeval (NER); ROUGE
+(summarization).
+• Plot the training and validation curves.
+• Fix the random seeds.
+
+8. Deliverables
+• GitHub repository: the code, a README that explains how to run it, requirements.txt, and the
+dataset or a link to it. Every member commits their own work.
+• Presentation: the paper, its model and results, your dataset, and your results compared with the
+paper's.
+
+
+• Report:
+1. The paper: citation, task, dataset, model and results.
+2. The new dataset: link, number of samples, classes, and the training, validation and test sizes.
+3. Preprocessing steps.
+4. The model: a block diagram with layer sizes, and the hyperparameters (the paper's and yours).
+5. Test results in one table: the paper's results, your model, and your baseline, with the training
+curves.
+6. Discussion: why your results differ from the paper's.
+7. What each member did.
+
+9. Bonus
+• Improving the model: modify the paper's model and get better results. To count:
+– compare the modified model with your implementation of the original model, on the same data
+and split;
+– choose the change using the validation set, and use the test set only once;
+– run each model 3 times with different seeds and report the average;
+– explain what you changed and why it helped, with results with and without the change;
+– to claim that you beat the paper itself, also run both models on the paper's dataset.
+• sssssA simple demo app (Gradio or Streamlit).
