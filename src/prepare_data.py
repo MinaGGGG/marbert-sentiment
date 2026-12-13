@@ -9,10 +9,14 @@ Steps (all of them are described in the report's "Preprocessing steps" section):
   6. split 80 / 10 / 10 with a stratified split and a fixed seed
      (the paper uses the same 80/10/10 rule when a dataset has no official split).
 
-Example (hotel reviews):
-  python -m src.prepare_data --input data/raw/elsahar/datasets/HTL.csv \
-      --text-col text --label-col polarity \
-      --label-map "1:positive,0:neutral,-1:negative" --out-dir data/processed
+Example (SAtour tweets, the project's dataset; .csv and .xlsx files are both accepted):
+  python -m src.prepare_data \
+      --input "data/raw/satour/SAtour with zero-shot_Prediction.xlsx" \
+      --text-col text --label-col sentiment \
+      --label-map "Positive:positive,Neutral:neutral,Negative:negative" --out-dir data/processed
+
+Note: `sentiment` is the human label of SAtour; `zeroshotlabelling` is a model's prediction
+and must NOT be used as the target.
 """
 import argparse
 from pathlib import Path
@@ -36,6 +40,16 @@ def _norm_key(value) -> str:
     return s
 
 
+def _read_table(path, sep, text_col, label_col) -> pd.DataFrame:
+    """Read a .csv or .xlsx file and keep only the text and label columns."""
+    if str(path).lower().endswith((".xlsx", ".xls")):
+        df = pd.read_excel(path)
+    else:
+        df = pd.read_csv(path, sep=sep, encoding="utf-8")
+    df.columns = [str(c).strip() for c in df.columns]  # SAtour has no stray spaces, other files might
+    return df[[text_col, label_col]]
+
+
 def _split_stats(df: pd.DataFrame) -> dict:
     words = df["text"].str.split().str.len()
     return {
@@ -49,7 +63,7 @@ def _split_stats(df: pd.DataFrame) -> dict:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--input", nargs="+", required=True, help="one or more raw CSV files")
+    ap.add_argument("--input", nargs="+", required=True, help="one or more raw CSV / XLSX files")
     ap.add_argument("--text-col", default="text")
     ap.add_argument("--label-col", default="label")
     ap.add_argument("--label-map", default=None, help='e.g. "1:positive,0:neutral,-1:negative"; unlisted labels are dropped')
@@ -59,7 +73,7 @@ def main():
     ap.add_argument("--seed", type=int, default=42, help="seed of the split (keep it fixed for the whole project)")
     args = ap.parse_args()
 
-    frames = [pd.read_csv(p, sep=args.sep, encoding="utf-8")[[args.text_col, args.label_col]] for p in args.input]
+    frames = [_read_table(p, args.sep, args.text_col, args.label_col) for p in args.input]
     df = pd.concat(frames, ignore_index=True)
     df.columns = ["text", "label"]
     n_raw = len(df)

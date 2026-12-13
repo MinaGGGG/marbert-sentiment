@@ -8,13 +8,13 @@ emb_dim: 128
 hidden_size: 128        # <- number of LSTM units (per direction)
 num_layers: 1
 dropout: 0.3
-batch_size: 64
+batch_size: 32            # same as the MARBERT paper recipe
 epochs: 20
 optimizer: adam
 lr: 1.0e-3              # <- learning rate
 grad_clip: 1.0
 fp16: false
-patience: 4             # stop when validation F1-PN has not improved for 4 epochs
+patience: null         # no early stopping: run all epochs, keep the best one on validation F1-PN (like the MARBERT runs)
 select_metric: f1_pn
 pos_label: positive
 neg_label: negative

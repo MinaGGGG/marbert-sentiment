@@ -1,7 +1,7 @@
 """Build the report tables from finished runs: mean ± std over seeds, plus the paper's number.
 
   python -m src.summarize --experiments paper v2_lr_schedule baseline_bilstm --seeds 1 2 3 \
-      --paper-dataset HARD --paper-model MARBERT
+      --paper-dataset ArSAS --paper-model MARBERT
 
 Writes results/<data folder>/summary.md and summary.csv.
 Numbers are in percent. The paper's number comes from a DIFFERENT dataset, so it is a
@@ -35,7 +35,7 @@ def main():
     ap.add_argument("--seeds", nargs="+", type=int, default=[1, 2, 3])
     ap.add_argument("--data-dir", default="data/processed")
     ap.add_argument("--results", default="results")
-    ap.add_argument("--paper-dataset", default=None, help="dataset name from paper_reference/sa_results.json, e.g. HARD")
+    ap.add_argument("--paper-dataset", default=None, help="dataset name from paper_reference/sa_results.json, e.g. ArSAS")
     ap.add_argument("--paper-model", default="MARBERT", choices=["MARBERT", "ARBERT"])
     ap.add_argument("--reference", default=None, help="experiment the deltas are computed against (default: first)")
     args = ap.parse_args()

@@ -1,47 +1,47 @@
 {
   "inputs": [
-    "data/raw/elsahar/datasets/HTL.csv"
+    "data/raw/satour/SAtour with zero-shot_Prediction.xlsx"
   ],
   "split_seed": 42,
-  "rows_in_raw_files": 15572,
-  "rows_after_cleaning_and_dedup": 15571,
-  "rows_used": 15571,
+  "rows_in_raw_files": 2293,
+  "rows_after_cleaning_and_dedup": 2283,
+  "rows_used": 2283,
   "labels": [
     "negative",
     "neutral",
     "positive"
   ],
   "train": {
-    "n": 12456,
+    "n": 1826,
     "class_counts": {
-      "negative": 2117,
-      "neutral": 1720,
-      "positive": 8619
+      "negative": 585,
+      "neutral": 668,
+      "positive": 573
     },
-    "words_mean": 96.2,
-    "words_median": 73.0,
-    "words_p95": 233.0
+    "words_mean": 17.1,
+    "words_median": 14.0,
+    "words_p95": 40.0
   },
   "val": {
-    "n": 1557,
+    "n": 228,
     "class_counts": {
-      "negative": 265,
-      "neutral": 215,
-      "positive": 1077
+      "negative": 73,
+      "neutral": 83,
+      "positive": 72
     },
-    "words_mean": 94.7,
-    "words_median": 72.0,
-    "words_p95": 225.0
+    "words_mean": 16.7,
+    "words_median": 13.0,
+    "words_p95": 39.0
   },
   "test": {
-    "n": 1558,
+    "n": 229,
     "class_counts": {
-      "negative": 265,
-      "neutral": 215,
-      "positive": 1078
+      "negative": 73,
+      "neutral": 84,
+      "positive": 72
     },
-    "words_mean": 97.7,
-    "words_median": 74.0,
-    "words_p95": 228.0
+    "words_mean": 17.6,
+    "words_median": 15.0,
+    "words_p95": 41.599999999999994
   }
 }

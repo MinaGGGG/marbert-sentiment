@@ -1,7 +1,7 @@
 """Simple demo app (Gradio): type an Arabic review, see the predicted sentiment.
 
 1. Train once with --save-model so the best weights are kept:
-     python -m src.run_experiment --config configs/v4_extras.yaml --seed 1 --set batch_size=4 max_len=128 --save-model
+     python -m src.run_experiment --config configs/v4_extras.yaml --seed 1 --save-model
 2. Start the app (run from the repository root):
      python -m app.demo --model-dir results/processed/v4_extras/seed_1/model (Best model from step 1)
      python -m app.demo --model-dir results/processed/paper/seed_42/model
@@ -47,9 +47,9 @@ def build_demo(model_dir):
         fn=predict,
         inputs=gr.Textbox(lines=5, label="Arabic text", rtl=True),
         outputs=gr.Label(num_top_classes=len(labels), label="Predicted sentiment"),
-        examples=[["الفندق نظيف والموظفين محترمين والموقع ممتاز"], ["الخدمة سيئة جدا والغرف قذرة"]],
+        examples=[["الفعاليات رائعة والتنظيم ممتاز"], ["الزحمة سيئة جدا والخدمة ضعيفة"]],
         title="Arabic sentiment analysis with MARBERT",
-        description="Fine-tuned MARBERT (Abdul-Mageed et al., 2021) on Arabic hotel reviews.",
+        description="Fine-tuned MARBERT (Abdul-Mageed et al., 2021) on SAtour (Arabic short texts).",
     )
     return demo, predict
 

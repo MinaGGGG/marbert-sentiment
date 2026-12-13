@@ -1,7 +1,7 @@
 experiment,split,n_seeds,accuracy_mean,accuracy_std,f1_macro_mean,f1_macro_std,f1_pn_mean,f1_pn_std
-paper,test,3,86.029,0.623,76.094,1.586,88.56,0.623
-v4_extras,test,3,86.329,0.588,76.203,0.924,88.808,0.693
-baseline_bilstm,test,3,80.937,1.23,66.559,2.171,81.414,1.776
-paper,validation,3,86.448,0.257,76.704,0.425,88.828,0.16
-v4_extras,validation,3,86.834,0.193,76.95,0.508,88.693,0.179
-baseline_bilstm,validation,3,81.353,0.267,66.91,0.981,81.703,0.764
+paper,test,3,76.274,0.909,76.284,0.841,79.154,1.294
+v4_extras,test,3,78.748,1.765,78.792,1.88,81.249,1.232
+baseline_bilstm,test,3,53.566,2.908,53.415,2.913,56.544,2.317
+paper,validation,3,84.064,0.253,84.186,0.234,86.782,0.092
+v4_extras,validation,3,85.965,0.76,86.049,0.661,87.72,0.56
+baseline_bilstm,validation,3,63.596,0.877,63.542,0.966,65.45,1.058

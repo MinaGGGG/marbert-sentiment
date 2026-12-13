@@ -4,3 +4,4 @@
 base: paper.yaml
 name: v1_mean_pool
 pooling: mean
+epochs: 15

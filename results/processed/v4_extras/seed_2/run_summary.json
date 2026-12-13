@@ -2,69 +2,69 @@
   "name": "v4_extras",
   "seed": 2,
   "select_metric": "f1_pn",
-  "best_epoch": 3,
-  "epochs_run": 5,
+  "best_epoch": 13,
+  "epochs_run": 15,
   "best_val": {
-    "accuracy": 0.8683365446371226,
-    "f1_macro": 0.7636338454538505,
-    "f1_weighted": 0.862896154230266,
+    "accuracy": 0.8640350877192983,
+    "f1_macro": 0.8646925227113907,
+    "f1_weighted": 0.8630730718305197,
     "per_class": {
       "negative": {
-        "precision": 0.8127208480565371,
-        "recall": 0.8679245283018868,
-        "f1": 0.8394160583941606,
-        "support": 265
+        "precision": 0.8873239436619719,
+        "recall": 0.863013698630137,
+        "f1": 0.875,
+        "support": 73
       },
       "neutral": {
-        "precision": 0.5789473684210527,
-        "recall": 0.4604651162790698,
-        "f1": 0.5129533678756477,
-        "support": 215
+        "precision": 0.868421052631579,
+        "recall": 0.7951807228915663,
+        "f1": 0.8301886792452831,
+        "support": 83
       },
       "positive": {
-        "precision": 0.927470534904805,
-        "recall": 0.9498607242339833,
-        "f1": 0.9385321100917431,
-        "support": 1077
+        "precision": 0.8395061728395061,
+        "recall": 0.9444444444444444,
+        "f1": 0.8888888888888888,
+        "support": 72
       }
     },
-    "f1_pn": 0.8889740842429519
+    "f1_pn": 0.8819444444444444
   },
-  "train_seconds": 2112.8,
+  "train_seconds": 171.8,
   "test": {
-    "accuracy": 0.862002567394095,
-    "f1_macro": 0.75715899411294,
-    "f1_weighted": 0.857498944118724,
+    "accuracy": 0.8034934497816594,
+    "f1_macro": 0.8042551212104844,
+    "f1_weighted": 0.8020173694345789,
     "per_class": {
       "negative": {
-        "precision": 0.7953020134228188,
-        "recall": 0.8943396226415095,
-        "f1": 0.8419182948490231,
-        "support": 265
+        "precision": 0.7974683544303798,
+        "recall": 0.863013698630137,
+        "f1": 0.8289473684210527,
+        "support": 73
       },
       "neutral": {
-        "precision": 0.5511363636363636,
-        "recall": 0.4511627906976744,
-        "f1": 0.4961636828644501,
-        "support": 215
+        "precision": 0.8108108108108109,
+        "recall": 0.7142857142857143,
+        "f1": 0.759493670886076,
+        "support": 84
       },
       "positive": {
-        "precision": 0.9308118081180812,
-        "recall": 0.9359925788497218,
-        "f1": 0.9333950046253469,
-        "support": 1078
+        "precision": 0.8026315789473685,
+        "recall": 0.8472222222222222,
+        "f1": 0.8243243243243243,
+        "support": 72
       }
     },
-    "f1_pn": 0.8876566497371849,
-    "loss": 0.46384129968779075
+    "f1_pn": 0.8266358463726885,
+    "loss": 0.6347546223469697
   },
   "config": {
     "name": "v4_extras",
     "model_name": "UBC-NLP/MARBERT",
     "data_dir": "data/processed",
-    "max_len": 128,
-    "batch_size": 4,
-    "epochs": 5,
+    "max_len": 256,
+    "batch_size": 32,
+    "epochs": 15,
     "optimizer": "adamw",
     "lr": 2e-05,
     "weight_decay": 0.01,
@@ -85,7 +85,7 @@
     "num_workers": 0,
     "seed": 42
   },
-  "n_train": 12456,
-  "n_val": 1557,
-  "n_test": 1558
+  "n_train": 1826,
+  "n_val": 228,
+  "n_test": 229
 }

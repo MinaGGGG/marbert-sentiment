@@ -2,43 +2,43 @@
   "name": "v2_lr_schedule",
   "seed": 42,
   "select_metric": "f1_pn",
-  "best_epoch": 1,
-  "epochs_run": 5,
+  "best_epoch": 4,
+  "epochs_run": 15,
   "best_val": {
-    "accuracy": 0.8625561978163134,
-    "f1_macro": 0.7493888398025642,
-    "f1_weighted": 0.8528698355978803,
+    "accuracy": 0.881578947368421,
+    "f1_macro": 0.882129736602422,
+    "f1_weighted": 0.8813302758418116,
     "per_class": {
       "negative": {
-        "precision": 0.8509803921568627,
-        "recall": 0.8188679245283019,
-        "f1": 0.8346153846153846,
-        "support": 265
+        "precision": 0.8732394366197183,
+        "recall": 0.8493150684931506,
+        "f1": 0.8611111111111112,
+        "support": 73
       },
       "neutral": {
-        "precision": 0.5866666666666667,
-        "recall": 0.40930232558139534,
-        "f1": 0.4821917808219178,
-        "support": 215
+        "precision": 0.8674698795180723,
+        "recall": 0.8674698795180723,
+        "f1": 0.8674698795180723,
+        "support": 83
       },
       "positive": {
-        "precision": 0.9010416666666666,
-        "recall": 0.9637883008356546,
-        "f1": 0.9313593539703903,
-        "support": 1077
+        "precision": 0.9054054054054054,
+        "recall": 0.9305555555555556,
+        "f1": 0.9178082191780822,
+        "support": 72
       }
     },
-    "f1_pn": 0.8829873692928875
+    "f1_pn": 0.8894596651445967
   },
-  "train_seconds": 2114.7,
+  "train_seconds": 170.1,
   "test": null,
   "config": {
     "name": "v2_lr_schedule",
     "model_name": "UBC-NLP/MARBERT",
     "data_dir": "data/processed",
-    "max_len": 128,
-    "batch_size": 4,
-    "epochs": 5,
+    "max_len": 256,
+    "batch_size": 32,
+    "epochs": 15,
     "optimizer": "adamw",
     "lr": 2e-05,
     "weight_decay": 0.01,
@@ -59,7 +59,7 @@
     "num_workers": 0,
     "seed": 42
   },
-  "n_train": 12456,
-  "n_val": 1557,
+  "n_train": 1826,
+  "n_val": 228,
   "n_test": null
 }
