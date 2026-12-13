@@ -1,13 +1,49 @@
-# Virtual environment
+# Virtual environments
 .venv/
 venv/
 env/
+ENV/
 
-# OS, Office & Editor files
+# Python caches & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Model checkpoints & large weights (too large for GitHub)
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+
+# Logs & temporary outputs
+*.log
+results/runs/*.log
+.cache/
+wandb/
+mlruns/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDEs & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS & Office temp files
 .DS_Store
 Thumbs.db
+Desktop.ini
 .~lock*
-*.swp
-.ipynb_checkpoints/
-__pycache__/
-*.pyc
+~$*
