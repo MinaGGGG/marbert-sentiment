@@ -1,0 +1,13 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# OS, Office & Editor files
+.DS_Store
+Thumbs.db
+.~lock*
+*.swp
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
