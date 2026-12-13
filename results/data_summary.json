@@ -1,0 +1,45 @@
+{
+  "raw_rows": 2293,
+  "duplicates_removed": 10,
+  "conflicting_label_duplicates": 0,
+  "unique_samples": 2283,
+  "seed": 42,
+  "splits": {
+    "train": {
+      "total": 1826,
+      "classes": {
+        "Negative": 585,
+        "Neutral": 668,
+        "Positive": 573
+      }
+    },
+    "val": {
+      "total": 228,
+      "classes": {
+        "Negative": 73,
+        "Neutral": 83,
+        "Positive": 72
+      }
+    },
+    "test": {
+      "total": 229,
+      "classes": {
+        "Negative": 73,
+        "Neutral": 84,
+        "Positive": 72
+      }
+    }
+  },
+  "word_length_stats": {
+    "min": 1,
+    "median": 14.0,
+    "mean": 17.12,
+    "p95": 40.0,
+    "max": 53
+  },
+  "preexisting_zeroshot_on_test": {
+    "accuracy": 0.4759825327510917,
+    "f1_pn": 0.5749963699724118,
+    "macro_f1": 0.44344020293242753
+  }
+}

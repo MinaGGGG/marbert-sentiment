@@ -14,7 +14,6 @@ CLASS_NAMES = ["Negative", "Neutral", "Positive"]
 DEFAULT_SEED = 42
 MULTI_SEEDS = [42, 123, 2024]
 
-# Regex patterns for MARBERT Section 3.1.2 light preprocessing
 _DIACRITICS_RE = re.compile(r"[\u064B-\u065F\u0670\u06D6-\u06ED]")
 _URL_RE = re.compile(r"(https?://\S+|www\.\S+)", re.IGNORECASE)
 _USER_RE = re.compile(r"@\w+")
