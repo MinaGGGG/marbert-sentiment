@@ -61,14 +61,6 @@ uv run --no-project python tools/make_report.py
 uv run --no-project python tools/make_slides.py
 ```
 
----
-
-## Deliverables
-
-- **Report:** `docs/report.docx` (built by `tools/make_report.py` from `results/metrics/` and `results/figures/`)
-- **Slides:** `docs/presentation.pptx` (11 slides with speaker notes, built by `tools/make_slides.py`)
-- **Study Guide:** `docs/study_guide.md` (file walkthrough, tensor shapes, concepts, 24 instructor Q&As)
-- **Live Demo:** `src/app.py` (Gradio app comparing LSTM Baseline, Original MARBERT, and Improved MARBERT side by side with paper preprocessing)
 
 ---
 
