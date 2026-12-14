@@ -1,0 +1,53 @@
+[
+  {
+    "run_name": "tune_rdrop_ls005",
+    "rdrop_alpha": 0.5,
+    "label_smoothing": 0.05,
+    "best_epoch": 20,
+    "val_loss_at_best_epoch": 0.6289443769301587,
+    "min_val_loss": 0.5049599421303175,
+    "val_accuracy": 0.8216374269005848,
+    "val_f1_pn": 0.8452741625773417,
+    "val_macro_f1": 0.8238082730595292,
+    "mean_err_conf": 0.8815885938581873,
+    "per_class_f1": {
+      "Negative": 0.8440366972477065,
+      "Neutral": 0.7808764940239044,
+      "Positive": 0.8465116279069768
+    }
+  },
+  {
+    "run_name": "tune_rdrop_ls010",
+    "rdrop_alpha": 0.5,
+    "label_smoothing": 0.1,
+    "best_epoch": 17,
+    "val_loss_at_best_epoch": 0.558431414309998,
+    "min_val_loss": 0.49766165558357683,
+    "val_accuracy": 0.8245614035087719,
+    "val_f1_pn": 0.8483412322274881,
+    "val_macro_f1": 0.8276473354799031,
+    "mean_err_conf": 0.8546719570954641,
+    "per_class_f1": {
+      "Negative": 0.8436018957345972,
+      "Neutral": 0.7862595419847328,
+      "Positive": 0.8530805687203792
+    }
+  },
+  {
+    "run_name": "tune_rdrop_ls015",
+    "rdrop_alpha": 0.5,
+    "label_smoothing": 0.15,
+    "best_epoch": 15,
+    "val_loss_at_best_epoch": 0.5232961176083102,
+    "min_val_loss": 0.49529850326086344,
+    "val_accuracy": 0.8245614035087719,
+    "val_f1_pn": 0.8478365806564858,
+    "val_macro_f1": 0.8272217930706014,
+    "mean_err_conf": 0.8053914869825045,
+    "per_class_f1": {
+      "Negative": 0.8425925925925926,
+      "Neutral": 0.7859922178988327,
+      "Positive": 0.8530805687203792
+    }
+  }
+]

@@ -1,0 +1,64 @@
+{
+  "run_name": "marbert_rdrop_only",
+  "seed": 42,
+  "best_epoch": 22,
+  "val_metrics": {
+    "accuracy": 0.8333333333333334,
+    "f1_pn": 0.8598510494245091,
+    "macro_f1": 0.8356168977421762,
+    "per_class": {
+      "Negative": {
+        "precision": 0.8347826086956521,
+        "recall": 0.8807339449541285,
+        "f1": 0.8571428571428571,
+        "support": 109
+      },
+      "Neutral": {
+        "precision": 0.7903225806451613,
+        "recall": 0.784,
+        "f1": 0.7871485943775101,
+        "support": 125
+      },
+      "Positive": {
+        "precision": 0.883495145631068,
+        "recall": 0.8425925925925926,
+        "f1": 0.8625592417061612,
+        "support": 108
+      }
+    },
+    "confusion_matrix": [
+      [
+        96,
+        12,
+        1
+      ],
+      [
+        16,
+        98,
+        11
+      ],
+      [
+        3,
+        14,
+        91
+      ]
+    ]
+  },
+  "config": {
+    "model_type": "marbert_improved",
+    "model_name": "UBC-NLP/MARBERT",
+    "improved": true,
+    "rdrop_alpha": 0.5,
+    "dropout": 0.1,
+    "num_labels": 3,
+    "max_length": 256,
+    "batch_size": 32,
+    "grad_accum": 1,
+    "effective_batch_size": 32,
+    "lr": 2e-06,
+    "epochs": 25,
+    "seed": 42
+  },
+  "peak_vram_mb": 4243.58,
+  "train_time_sec": 406.57
+}

@@ -1,0 +1,64 @@
+{
+  "run_name": "lstm",
+  "seed": 44,
+  "best_epoch": 13,
+  "val_metrics": {
+    "accuracy": 0.5584795321637427,
+    "f1_pn": 0.537108301264431,
+    "macro_f1": 0.5561980375230076,
+    "per_class": {
+      "Negative": {
+        "precision": 0.49523809523809526,
+        "recall": 0.47706422018348627,
+        "f1": 0.48598130841121495,
+        "support": 109
+      },
+      "Neutral": {
+        "precision": 0.5967741935483871,
+        "recall": 0.592,
+        "f1": 0.5943775100401606,
+        "support": 125
+      },
+      "Positive": {
+        "precision": 0.5752212389380531,
+        "recall": 0.6018518518518519,
+        "f1": 0.5882352941176471,
+        "support": 108
+      }
+    },
+    "confusion_matrix": [
+      [
+        52,
+        30,
+        27
+      ],
+      [
+        30,
+        74,
+        21
+      ],
+      [
+        23,
+        20,
+        65
+      ]
+    ]
+  },
+  "config": {
+    "model_type": "lstm_baseline",
+    "vocab_size": 100000,
+    "pad_id": 0,
+    "embed_dim": 128,
+    "hidden_dim": 128,
+    "num_layers": 1,
+    "dropout": 0.3,
+    "num_labels": 3,
+    "max_length": 256,
+    "batch_size": 32,
+    "lr": 0.001,
+    "epochs": 25,
+    "seed": 44
+  },
+  "peak_vram_mb": 246.69,
+  "train_time_sec": 11.64
+}

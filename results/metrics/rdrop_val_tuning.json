@@ -1,0 +1,87 @@
+[
+  {
+    "run_name": "tune_rdrop_a05",
+    "rdrop_alpha": 0.5,
+    "dropout": 0.1,
+    "lr": 2e-06,
+    "best_epoch": 22,
+    "val_loss_at_best_epoch": 0.753934833738539,
+    "min_val_loss": 0.5152904272776598,
+    "val_accuracy": 0.8333333333333334,
+    "val_f1_pn": 0.8598510494245091,
+    "val_macro_f1": 0.8356168977421762,
+    "per_class_f1": {
+      "Negative": 0.8571428571428571,
+      "Neutral": 0.7871485943775101,
+      "Positive": 0.8625592417061612
+    }
+  },
+  {
+    "run_name": "tune_rdrop_a10",
+    "rdrop_alpha": 1.0,
+    "dropout": 0.1,
+    "lr": 2e-06,
+    "best_epoch": 17,
+    "val_loss_at_best_epoch": 0.6671425426564022,
+    "min_val_loss": 0.504866196572432,
+    "val_accuracy": 0.8245614035087719,
+    "val_f1_pn": 0.8452380952380952,
+    "val_macro_f1": 0.8270579549649316,
+    "per_class_f1": {
+      "Negative": 0.8571428571428571,
+      "Neutral": 0.7906976744186046,
+      "Positive": 0.8333333333333334
+    }
+  },
+  {
+    "run_name": "tune_rdrop_a20",
+    "rdrop_alpha": 2.0,
+    "dropout": 0.1,
+    "lr": 2e-06,
+    "best_epoch": 19,
+    "val_loss_at_best_epoch": 0.6639955218075312,
+    "min_val_loss": 0.49105602206542476,
+    "val_accuracy": 0.8187134502923976,
+    "val_f1_pn": 0.8480389224541883,
+    "val_macro_f1": 0.8195965697717188,
+    "per_class_f1": {
+      "Negative": 0.8401826484018264,
+      "Neutral": 0.7627118644067796,
+      "Positive": 0.8558951965065502
+    }
+  },
+  {
+    "run_name": "tune_rdrop_d02",
+    "rdrop_alpha": 0.5,
+    "dropout": 0.2,
+    "lr": 2e-06,
+    "best_epoch": 25,
+    "val_loss_at_best_epoch": 0.7050802569988875,
+    "min_val_loss": 0.504951884872035,
+    "val_accuracy": 0.8304093567251462,
+    "val_f1_pn": 0.8551401869158879,
+    "val_macro_f1": 0.8331142912772586,
+    "per_class_f1": {
+      "Negative": 0.8504672897196262,
+      "Neutral": 0.7890625,
+      "Positive": 0.8598130841121495
+    }
+  },
+  {
+    "run_name": "tune_rdrop_lr5e6",
+    "rdrop_alpha": 0.5,
+    "dropout": 0.1,
+    "lr": 5e-06,
+    "best_epoch": 3,
+    "val_loss_at_best_epoch": 0.48626812211951315,
+    "min_val_loss": 0.48626812211951315,
+    "val_accuracy": 0.8245614035087719,
+    "val_f1_pn": 0.8480273172337187,
+    "val_macro_f1": 0.8259825461942212,
+    "per_class_f1": {
+      "Negative": 0.8440366972477065,
+      "Neutral": 0.7818930041152263,
+      "Positive": 0.852017937219731
+    }
+  }
+]
