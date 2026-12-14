@@ -53,15 +53,28 @@ uv run --no-project python -m src.train_marbert --improved --seed 44
 uv run --no-project python -m src.evaluate
 uv run --no-project python -m src.plot_results
 
-# 7. Gradio demo app (pending Stage 7)
-# uv run --no-project python -m src.app
+# 7. Gradio demo app
+uv run --no-project python -m src.app
+
+# 8. (Optional) Rebuild report.docx and presentation.pptx from saved metrics
+uv run --no-project python tools/make_report.py
+uv run --no-project python tools/make_slides.py
 ```
+
+---
+
+## Deliverables
+
+- **Report:** `docs/report.docx` (built by `tools/make_report.py` from `results/metrics/` and `results/figures/`)
+- **Slides:** `docs/presentation.pptx` (11 slides with speaker notes, built by `tools/make_slides.py`)
+- **Study Guide:** `docs/study_guide.md` (file walkthrough, tensor shapes, concepts, 24 instructor Q&As)
+- **Live Demo:** `src/app.py` (Gradio app comparing LSTM Baseline, Original MARBERT, and Improved MARBERT side by side with paper preprocessing)
 
 ---
 
 ## Settings Comparison Table
 
-| Setting | Paper (Abdul-Mageed et al., 2021) | Original MARBERT (Mine) | Improved MARBERT (Proposed) | Reason | Effect on Results |
+| Setting | Paper (Abdul-Mageed et al., 2021) | Original MARBERT (Mine) | Improved MARBERT | Reason | Effect on Results |
 |---|---|---|---|---|---|
 | Framework | TensorFlow (pre-training & original repo) | PyTorch (`transformers` model + plain loop) | PyTorch (`transformers` model + plain loop) | Course stack and readable training loop | Equivalent math/architecture |
 | Classification head | Not specified in §3.4 | HF default (`BertPooler` + `Dropout(0.1)` + `Linear(768, 3)`) | HF default (`BertPooler` + `Dropout(0.1)` + `Linear(768, 3)`) | Paper leaves head unspecified; standard BERT head | Same parameter count (162,843,651) |

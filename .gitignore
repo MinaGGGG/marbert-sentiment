@@ -1,0 +1,16 @@
+.venv/
+.cache/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.~lock.*
+
+checkpoints/
+*.pt
+*.bin
+*.safetensors
+
+2021.acl-long.551.pdf
+DL Project Guidelines
+SAtour with zero-shot_Prediction.xlsx
